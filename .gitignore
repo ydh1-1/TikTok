@@ -1,0 +1,22 @@
+# 密钥
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+
+# 生成图片
+*.png
+
+# 生成报告
+output.md
+
+# 抖音浏览器数据
+douyin_profile/
+
+# Claude
+.claude/
