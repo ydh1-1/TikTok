@@ -40,12 +40,12 @@ load_dotenv()
 
 MARKETS = {
     "us": {
-        "image_file": "douyin_post.png",
+        "image_file": "output/douyin_post.png",
         "report_title": "# 美股资讯报告",
         "publish_title": "今日美股重点资讯盘点 #美股 #财经",
     },
     "a_share": {
-        "image_file": "a.png",
+        "image_file": "output/a.png",
         "report_title": "# A 股资讯报告",
         "publish_title": "A股最新资讯 #A股 #金融 #财经",
     },
@@ -162,9 +162,10 @@ def skill2_review(state: AgentState) -> AgentState:
 
 
 def save_to_md(state: AgentState) -> AgentState:
-    """将最终结果保存到 output.md（两个市场共用，标题随 market 变化）"""
+    """将最终结果保存到 output/output.md（两个市场共用，标题随 market 变化）"""
     market = state.get("market", "us")
-    output_path = os.path.join(BASE_DIR, "output.md")
+    output_path = os.path.join(BASE_DIR, "output", "output.md")
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
     report_title = MARKETS[market]["report_title"]
     creative = state.get("creative_title", "")
     if creative:

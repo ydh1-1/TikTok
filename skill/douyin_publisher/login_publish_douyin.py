@@ -4,7 +4,7 @@ import os
 import base64
 
 # 定义保存登录状态的文件夹路径（会自动生成在当前目录下）
-USER_DATA_DIR = os.path.join(os.getcwd(), "douyin_profile")
+USER_DATA_DIR = os.path.join(os.getcwd(), "../../douyin_profile")
 
 
 # ── 音乐自动选择辅助函数 ─────────────────────────────────────────
@@ -383,7 +383,7 @@ def publish_to_douyin(image_path: str, title: str, selector_overrides: dict = No
 
 
 if __name__ == "__main__":
-    test_image = r"D:\dingding_download\apitest\study\news\douyin_post.png"
+    test_image = r"D:\dingding_download\apitest\study\news\output\douyin_post.png"
     test_title = "今日美股重点资讯盘点 #美股 #财经"
 
     if os.path.exists(test_image):

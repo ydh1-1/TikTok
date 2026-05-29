@@ -1,15 +1,11 @@
 """
 Skill 4: 抖音发布器
 将已生成的 douyin_post.png 图片自动发布到抖音创作者中心。
-调用 login_publish_douyin.py 中的 publish_to_douyin 函数，不改变其内部逻辑。
+调用同目录下的 login_publish_douyin.py 中的 publish_to_douyin 函数，不改变其内部逻辑。
 """
 
 import os
-import sys
 from typing import Optional
-
-# 确保能 import 项目根目录下的 login_publish_douyin
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from langchain_core.tools import tool
 
@@ -32,10 +28,10 @@ def publish_douyin(image_path: str = "", title: str = "", selector_overrides: Op
         发布结果描述字符串，成功时包含确认信息，失败时包含错误描述和截图路径
         格式："发布成功！..." 或 "发布失败：... | SCREENSHOT: <path>"
     """
-    from login_publish_douyin import publish_to_douyin
+    from skill.douyin_publisher.login_publish_douyin import publish_to_douyin
 
     if not image_path:
-        image_path = os.path.join(os.path.dirname(__file__), "../..", "douyin_post.png")
+        image_path = os.path.join(os.path.dirname(__file__), "../..", "output", "douyin_post.png")
     if not title:
         title = "今日美股重点资讯盘点 #美股 #财经"
 

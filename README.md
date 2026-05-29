@@ -1,11 +1,11 @@
 # 美股 / A 股资讯 Agent
 
-基于 LangGraph "Maker-Checker" 架构的双市场资讯 Agent，支持**美股**（Finnhub）和 **A 股**（akshare 财联社电报），自动生成资讯图片并发布到抖音。
+基于 LangGraph "Maker-Checker" 架构的双市场资讯 Agent，支持**美股**（Finnhub）和 **A 股**（akshare 新浪财经），自动生成资讯图片并发布到抖音。
 
 ## 架构
 
 ```
-dispatch_fetch → Skill 1 (news_fetcher / a_share_fetcher) → Skill 2 (news_reviewer) → 保存 output.md → Skill 3 (image_generator) → [可选] Skill 4 (douyin_publisher)
+dispatch_fetch → Skill 1 (news_fetcher / a_share_fetcher) → Skill 2 (news_reviewer) → 保存 output/output.md → Skill 3 (image_generator) → [可选] Skill 4 (douyin_publisher)
 ```
 
 ## 快速开始
@@ -55,11 +55,16 @@ python agent/news_agent.py --market a_share --publish
 │   ├── image_generator/           # Skill 3: Markdown → 抖音竖屏图片
 │   ├── image_reviewer/            # Skill 5: 图片视觉审查
 │   ├── douyin_publisher/          # Skill 4: 发布到抖音
+│   │   ├── douyin_publisher.py    #   LangChain @tool 包装
+│   │   ├── login_publish_douyin.py #  底层 Playwright 自动化
+│   │   └── douyin_publisher.md
 │   ├── error_analyzer/            # 错误分析
 │   └── fix_generator/             # 修复方案生成
-├── login_publish_douyin.py        # 抖音发布底层逻辑 (Playwright)
 ├── .env                           # 密钥配置（不提交）
-└── output.md                      # 运行后生成的资讯报告
+└── output/                        # 生成的输出文件
+    ├── output.md                  #   资讯报告
+    ├── a.png                      #   A 股图片
+    └── douyin_post.png            #   美股图片
 ```
 
 ## 技术栈
@@ -67,6 +72,6 @@ python agent/news_agent.py --market a_share --publish
 - **框架**: LangChain + LangGraph (StateGraph)
 - **模型**: DeepSeek V4 Flash（初稿）/ Pro（审查）
 - **美股数据**: Finnhub API
-- **A 股数据**: akshare（财联社电报，免费）
+- **A 股数据**: akshare（新浪财经，免费）
 - **图片渲染**: html2image（1080×1440 竖屏）
 - **浏览器自动化**: Playwright

@@ -5,7 +5,7 @@
 这是一个基于 LangGraph 的 "Maker-Checker" 架构双市场资讯 Agent。支持**美股**（Finnhub API）和 **A 股**（akshare 财联社电报）两个市场。
 
 ```
-dispatch_fetch → Skill 1 (news_fetcher / a_share_fetcher) → Skill 2 (news_reviewer) → 保存 output.md → Skill 3 (image_generator) → [可选] Skill 4 (douyin_publisher)
+dispatch_fetch → Skill 1 (news_fetcher / a_share_fetcher) → Skill 2 (news_reviewer) → 保存 output/output.md → Skill 3 (image_generator) → [可选] Skill 4 (douyin_publisher)
   根据 market 路由       搜集新闻 + Flash 初稿                    Pro 审查修正              持久化保存           Markdown 渲染             抖音竖屏图              发布到抖音
 ```
 
@@ -15,7 +15,7 @@ dispatch_fetch → Skill 1 (news_fetcher / a_share_fetcher) → Skill 2 (news_re
 - **模型 1 (Flash)**: `deepseek-v4-flash` — 生成初稿，速度快
 - **模型 2 (Pro)**: `deepseek-v4-pro` — 逻辑审查，能力强
 - **美股数据源**: Finnhub API (`https://finnhub.io/api/v1/news?category=general`)
-- **A 股数据源**: `akshare` 的 `stock_info_global_cls()`（财联社电报，免费无需 API Key）
+- **A 股数据源**: `akshare` 的 `stock_info_global_sina()`（新浪财经，免费无需 API Key）
 - **环境变量**: 从 `.env` 加载 `FINNHUB_API_KEY` 和 `DEEPSEEK_API_KEY`（A 股仅需后者）
 
 ## 项目结构
@@ -37,12 +37,15 @@ study/
 │       └── image_generator.md  #   中文说明文档
 │   └── douyin_publisher/       # Skill 4: 抖音发布
 │       ├── douyin_publisher.py #   核心逻辑 (@tool)
+│       ├── login_publish_douyin.py # 底层 Playwright 自动化
 │       └── douyin_publisher.md #   中文说明文档
 ├── agent/
 │   └── news_agent.py           # LangGraph Agent 入口
-├── login_publish_douyin.py     # 抖音发布底层逻辑（被 Skill 4 调用）
 ├── .env                        # 密钥配置
-├── output.md                   # 运行后生成的资讯报告
+├── output/                     # 生成的输出文件
+│   ├── output.md               #   资讯报告
+│   ├── a.png                   #   A 股渲染图片
+│   └── douyin_post.png         #   美股渲染图片
 └── CLAUDE.md                   # 本文件
 ```
 
@@ -94,7 +97,7 @@ skill/
 - 需要 `FINNHUB_API_KEY`
 
 #### Skill 1B: a_share_fetcher（A 股新闻搜集）
-- 调用 `akshare` 的 `stock_info_global_cls()` 获取财联社电报
+- 调用 `akshare` 的 `stock_info_global_sina()` 获取新浪财经新闻
 - 提取前 6 条最新资讯
 - 使用 `deepseek-v4-flash` 生成初稿
 - 输出格式与 Skill 1A 一致
@@ -114,7 +117,7 @@ skill/
 
 #### Skill 4: douyin_publisher（抖音发布器）
 - 将 `douyin_post.png` 自动发布到抖音创作者中心
-- 内部调用 `login_publish_douyin.py` 的 `publish_to_douyin()` 函数
+- 内部调用 `skill/douyin_publisher/login_publish_douyin.py` 的 `publish_to_douyin()` 函数
 - 流程：登录检测 → 发布图文 → 上传图片 → 填写标题 → 选择音乐（人工）→ 发布
 - 音乐选择需人工介入，脚本自动检测完成后继续
 - 不调用 LLM，使用 Playwright 浏览器自动化
@@ -132,15 +135,15 @@ entry → dispatch ─┬─ fetch_us (Finnhub) ─┐
                               save_to_md ←─────── 保存
                                    │
                           skill3_generate_image ── 渲染
-                          (a.png / douyin_post.png)
+                          (output/a.png / output/douyin_post.png)
                                    │
                           check_publish?
                             Yes → skill4_publish ── 发布
                              No → END
 ```
 
-- `market="us"` → 输出 `douyin_post.png`，发布标题含 #美股
-- `market="a_share"` → 输出 `a.png`，发布标题含 #A股
+- `market="us"` → 输出 `output/douyin_post.png`，发布标题含 #美股
+- `market="a_share"` → 输出 `output/a.png`，发布标题含 #A股
 - Skill 3 和 Skill 4 出错不阻断流程
 
 ## 触发规则
@@ -188,10 +191,10 @@ python -c "from skill.a_share_fetcher.a_share_fetcher import fetch_a_share_news;
 # ── 单独测试 Skill 2 ──
 python -c "from skill.news_reviewer.news_reviewer import review_news_draft; print(review_news_draft.invoke({'draft': '...'}))"
 
-# ── 单独测试 Skill 3（需先有 output.md）──
-python -c "from skill.image_generator.image_generator import generate_douyin_image; md = open('output.md', encoding='utf-8').read(); print(generate_douyin_image.invoke({'markdown_text': md}))"
+# ── 单独测试 Skill 3（需先有 output/output.md）──
+python -c "from skill.image_generator.image_generator import generate_douyin_image; md = open('output/output.md', encoding='utf-8').read(); print(generate_douyin_image.invoke({'markdown_text': md}))"
 
-# ── 单独测试 Skill 4（需先有 a.png 或 douyin_post.png）──
-python -c "from skill.douyin_publisher.douyin_publisher import publish_douyin; print(publish_douyin.invoke({'image_path': 'a.png', 'title': 'A股最新资讯 #A股 #金融 #财经'}))"
+# ── 单独测试 Skill 4（需先有 output/a.png 或 output/douyin_post.png）──
+python -c "from skill.douyin_publisher.douyin_publisher import publish_douyin; print(publish_douyin.invoke({'image_path': 'output/a.png', 'title': 'A股最新资讯 #A股 #金融 #财经'}))"
 ```
 

@@ -12,8 +12,8 @@ __pycache__/
 # 生成图片
 *.png
 
-# 生成报告
-output.md
+# 生成输出目录
+output/
 
 # 抖音浏览器数据
 douyin_profile/

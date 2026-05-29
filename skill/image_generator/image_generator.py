@@ -299,6 +299,9 @@ def generate_douyin_image(markdown_text: str, output_filename: str = "douyin_pos
         # 项目根目录（skill/image_generator/ → skill/ → news/）
         project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         output_path = os.path.join(project_root, output_filename)
+        out_dir = os.path.dirname(output_path)
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
 
         # Markdown → HTML
         html_body = markdown.markdown(markdown_text, extensions=["extra"])
@@ -306,8 +309,8 @@ def generate_douyin_image(markdown_text: str, output_filename: str = "douyin_pos
         full_html = HTML_TEMPLATE.format(css=css, body=html_body)
 
         # HTML → 图片
-        hti = Html2Image(output_path=project_root, browser_executable=None)
-        hti.screenshot(html_str=full_html, save_as=output_filename, size=(1080, 1440))
+        hti = Html2Image(output_path=out_dir or project_root, browser_executable=None)
+        hti.screenshot(html_str=full_html, save_as=os.path.basename(output_filename), size=(1080, 1440))
 
         return f"图片已生成：{output_path}"
 

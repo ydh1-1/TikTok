@@ -34,7 +34,7 @@ def fetch_a_share_news(query: str = "") -> str:
     """
     try:
         import akshare as ak
-        df = ak.stock_info_global_cls()
+        df = ak.stock_info_global_sina()
 
         if df is None or df.empty:
             return "未能获取到 A 股新闻数据，请稍后重试。"
@@ -45,13 +45,10 @@ def fetch_a_share_news(query: str = "") -> str:
         today = datetime.now().strftime("%Y年%m月%d日")
         raw_news_text = ""
         for i, (_, row) in enumerate(top_news.iterrows(), 1):
-            title = row.get("标题", "无标题")
             content = row.get("内容", "无内容")
-            date = row.get("发布日期", "未知日期")
-            time = row.get("发布时间", "未知时间")
+            ts = row.get("时间", "未知时间")
             raw_news_text += (
-                f"{i}. 标题: {title}\n"
-                f"   日期: {date}  时间: {time}\n"
+                f"{i}. 时间: {ts}\n"
                 f"   内容: {content}\n\n"
             )
 
